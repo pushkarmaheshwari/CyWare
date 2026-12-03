@@ -30,7 +30,7 @@ Follow this once at the start, then use the "Every task" section each time.
 
 ## Every task (the loop)
 
-1. Pick an **Issue** assigned to you on the Issues tab.
+1. Decide what you want to work on (nothing is assigned yet). Pick something small you can finish in a session and tell the group chat so two people don't build the same thing.
 2. Get the latest code:
    ```
    git switch main
@@ -52,7 +52,7 @@ Follow this once at the start, then use the "Every task" section each time.
    ```
    git push -u origin feature/short-name
    ```
-7. On GitHub click **Compare & pull request**. Fill in the template and write `Closes #<issue number>` in the description.
+7. **Write a short documentation note** before you push: copy `docs/notes/_TEMPLATE.md` to `docs/notes/feature-short-name.md` (same name as your branch, with `-` instead of `/`), fill it in, and commit it. Then push (step 6 command) and on GitHub click **Compare & pull request**. Fill in the template and mention your note.
 8. A teammate reviews it. Fix any comments by committing and pushing to the same branch. The PR updates automatically.
 9. After approval, the PR is merged (squash). Then go back to step 2 for your next task.
 

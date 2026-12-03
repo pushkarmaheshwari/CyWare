@@ -7,7 +7,6 @@
 **Pages:** Home, Scan (text/URL analysis), Awareness (phishing, digital arrest scams, malicious apps), Quiz, Dashboard (personal scan history and quiz stats).
 
 **Planned folder structure (`src/`):**
-
 - `pages/`: one file per page/route
 - `components/`: reusable UI pieces
 - `lib/detection/`: rule-based detection (keyword lists, URL pattern checks, risk scoring). Pure functions, easy to test.
@@ -16,7 +15,6 @@
 - `types/`: shared TypeScript types
 
 **Conventions:**
-
 - TypeScript everywhere; avoid `any`.
 - Function components and hooks; no class components.
 - Small, focused files and functions. Detection logic stays out of React components.
@@ -24,7 +22,6 @@
 - Format with Prettier, lint with ESLint before committing.
 
 **Security rules:**
-
 - Never hardcode secrets. Read config from `import.meta.env`; only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are used on the client.
 - Never use or ask for the Supabase `service_role` key in front-end code.
 - Enable Row Level Security on Supabase tables.

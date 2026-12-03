@@ -2,7 +2,7 @@
 
 <!-- 1-3 sentences -->
 
-Closes #
+Documentation note: `docs/notes/...`
 
 ## Checklist
 
@@ -10,6 +10,7 @@ Closes #
 - [ ] `npm run lint` and `npm run build` pass
 - [ ] No secrets, keys or `.env` files are included
 - [ ] This PR is small and focused on one task
+- [ ] I added my documentation note in `docs/notes/`
 - [ ] AI tools were used in this PR (what for: ______ ) / not used
 
 ## How to test

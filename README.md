@@ -1,73 +1,31 @@
-# React + TypeScript + Vite
+# Cyware
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A cyber security awareness web platform that helps people recognise **phishing**, **digital arrest scams** and **malicious apps**.
 
-Currently, two official plugins are available:
+Features: suspicious text/URL scanner (rule-based Low/Medium/High risk), awareness pages, quizzes, and a personal dashboard.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+> Cyware is an awareness and preliminary screening tool. It does not guarantee detection of every threat.
 
-## React Compiler
+## Tech stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+React + Vite + TypeScript, Supabase (database), ESLint + Prettier.
 
-## Expanding the ESLint configuration
+## Getting started
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+1. Read **[TEAMMATE_GUIDE.md](TEAMMATE_GUIDE.md)** (setup, first PR, daily workflow).
+2. Install dependencies: `npm install`
+3. Copy `.env.example` to `.env` and fill in the values the team lead gives you. **Never commit `.env`.**
+4. Run the app: `npm run dev`
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Scripts
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run lint` | Check code with ESLint |
+| `npm run format` | Auto-format with Prettier |
+| `npm run build` | Production build |
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
-```
+## Team
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x';
-import reactDom from 'eslint-plugin-react-dom';
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
-```
+See [CONTRIBUTORS.md](CONTRIBUTORS.md). Rules for working together: [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -3,7 +3,8 @@
 ## Workflow
 
 - `main` is protected and must always work. Nobody pushes to it directly.
-- One task = one Issue = one branch = one Pull Request (PR).
+- One task = one branch = one Pull Request (PR). We are not assigning Issues for now: choose what you want to work on and tell the team chat. Review and discussion happen afterwards.
+- **Every branch includes a short documentation note** at `docs/notes/<branch-name-with-dashes>.md` (copy `docs/notes/_TEMPLATE.md`) before it is pushed.
 - Branch names: `feature/<name>`, `fix/<name>`, `docs/<name>`.
 - Keep commits small and messages clear (`Add quiz score summary`, not `changes`).
 - Keep PRs small: aim for under ~300 changed lines so they can be reviewed properly.
