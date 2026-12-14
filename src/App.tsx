@@ -1,12 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 
-type Page =
-  | "Home"
-  | "Threat Scanner"
-  | "Cyber Quiz"
-  | "Learn & Protect"
-  | "Dashboard"
-  | "Login";
+type Page = 'Home' | 'Threat Scanner' | 'Cyber Quiz' | 'Learn & Protect' | 'Dashboard' | 'Login';
 
 type Topic = {
   icon: string;
@@ -17,103 +11,119 @@ type Topic = {
 
 const topics: Topic[] = [
   {
-    icon: "🎣",
-    title: "Phishing Attacks",
-    desc: "Recognise fake emails, messages and websites designed to steal your information.",
-    tip: "Check the sender, inspect links carefully, and never share passwords through messages.",
+    icon: '🎣',
+    title: 'Phishing Attacks',
+    desc: 'Recognise fake emails, messages and websites designed to steal your information.',
+    tip: 'Check the sender, inspect links carefully, and never share passwords through messages.',
   },
   {
-    icon: "🚨",
-    title: "Digital Arrest Scams",
-    desc: "Understand fake police and government calls that use fear to demand money.",
-    tip: "No legitimate police officer can digitally arrest you or demand money over a video call.",
+    icon: '🚨',
+    title: 'Digital Arrest Scams',
+    desc: 'Understand fake police and government calls that use fear to demand money.',
+    tip: 'No legitimate police officer can digitally arrest you or demand money over a video call.',
   },
   {
-    icon: "📱",
-    title: "Malicious Applications",
-    desc: "Learn how harmful apps can steal data or secretly access your device.",
-    tip: "Install apps only from trusted stores and review permissions before granting access.",
+    icon: '📱',
+    title: 'Malicious Applications',
+    desc: 'Learn how harmful apps can steal data or secretly access your device.',
+    tip: 'Install apps only from trusted stores and review permissions before granting access.',
   },
   {
-    icon: "🔐",
-    title: "OTP Scams",
-    desc: "Understand how criminals trick people into revealing one-time passwords.",
-    tip: "Never share your OTP, PIN or verification code with anyone.",
+    icon: '🔐',
+    title: 'OTP Scams',
+    desc: 'Understand how criminals trick people into revealing one-time passwords.',
+    tip: 'Never share your OTP, PIN or verification code with anyone.',
   },
   {
-    icon: "💳",
-    title: "UPI & Payment Scams",
-    desc: "Stay alert to fake payment requests, QR code tricks and fraudulent transactions.",
-    tip: "You do not need to enter your UPI PIN to receive money.",
+    icon: '💳',
+    title: 'UPI & Payment Scams',
+    desc: 'Stay alert to fake payment requests, QR code tricks and fraudulent transactions.',
+    tip: 'You do not need to enter your UPI PIN to receive money.',
   },
   {
-    icon: "💼",
-    title: "Fake Job Scams",
-    desc: "Spot fraudulent job offers that ask for registration or interview fees.",
-    tip: "Research the company and never pay someone to guarantee you a job.",
+    icon: '💼',
+    title: 'Fake Job Scams',
+    desc: 'Spot fraudulent job offers that ask for registration or interview fees.',
+    tip: 'Research the company and never pay someone to guarantee you a job.',
   },
   {
-    icon: "📈",
-    title: "Investment Scams",
-    desc: "Recognise unrealistic returns, fake trading platforms and fraudulent schemes.",
-    tip: "Be suspicious of guaranteed profits and verify investment platforms.",
+    icon: '📈',
+    title: 'Investment Scams',
+    desc: 'Recognise unrealistic returns, fake trading platforms and fraudulent schemes.',
+    tip: 'Be suspicious of guaranteed profits and verify investment platforms.',
   },
   {
-    icon: "🧠",
-    title: "Social Engineering",
-    desc: "Understand how scammers manipulate trust, urgency and emotions.",
-    tip: "Pause before acting on urgent requests, even when they appear to come from someone you know.",
+    icon: '🧠',
+    title: 'Social Engineering',
+    desc: 'Understand how scammers manipulate trust, urgency and emotions.',
+    tip: 'Pause before acting on urgent requests, even when they appear to come from someone you know.',
   },
 ];
 
 const questions = [
   {
-    q: "Someone calls asking for your OTP to verify your bank account. What should you do?",
-    options: ["Share it if they sound genuine", "Never share it", "Send it by message"],
+    q: 'Someone calls asking for your OTP to verify your bank account. What should you do?',
+    options: ['Share it if they sound genuine', 'Never share it', 'Send it by message'],
     answer: 1,
-    explain: "Your OTP is private. Banks and legitimate services will never ask you to reveal it.",
+    explain: 'Your OTP is private. Banks and legitimate services will never ask you to reveal it.',
   },
   {
-    q: "You receive a suspicious link from an unknown number. What is safest?",
-    options: ["Click it to check", "Forward it to friends", "Avoid opening it and verify the sender"],
+    q: 'You receive a suspicious link from an unknown number. What is safest?',
+    options: [
+      'Click it to check',
+      'Forward it to friends',
+      'Avoid opening it and verify the sender',
+    ],
     answer: 2,
-    explain: "Unknown links can lead to phishing websites or malicious downloads.",
+    explain: 'Unknown links can lead to phishing websites or malicious downloads.',
   },
   {
-    q: "A caller threatens to digitally arrest you unless you pay money. What should you do?",
-    options: ["Pay immediately", "Stay calm and report the scam", "Share your bank details"],
+    q: 'A caller threatens to digitally arrest you unless you pay money. What should you do?',
+    options: ['Pay immediately', 'Stay calm and report the scam', 'Share your bank details'],
     answer: 1,
-    explain: "Digital arrest threats are a known scam tactic. Do not transfer money.",
+    explain: 'Digital arrest threats are a known scam tactic. Do not transfer money.',
   },
   {
-    q: "Which password is the strongest?",
-    options: ["12345678", "Your first name", "A long, unique password or passphrase"],
+    q: 'Which password is the strongest?',
+    options: ['12345678', 'Your first name', 'A long, unique password or passphrase'],
     answer: 2,
-    explain: "Long, unique passwords are harder to guess. Use a password manager if possible.",
+    explain: 'Long, unique passwords are harder to guess. Use a password manager if possible.',
   },
   {
-    q: "Someone sends you a QR code and says you must scan it to receive money. What should you do?",
-    options: ["Scan and enter your PIN", "Be cautious and verify the request", "Share your UPI PIN"],
+    q: 'Someone sends you a QR code and says you must scan it to receive money. What should you do?',
+    options: [
+      'Scan and enter your PIN',
+      'Be cautious and verify the request',
+      'Share your UPI PIN',
+    ],
     answer: 1,
-    explain: "Scanning a QR code and entering your UPI PIN can authorise a payment.",
+    explain: 'Scanning a QR code and entering your UPI PIN can authorise a payment.',
   },
   {
-    q: "What should you do before installing an unfamiliar app?",
-    options: ["Check its source and permissions", "Give it every permission", "Disable phone security"],
+    q: 'What should you do before installing an unfamiliar app?',
+    options: [
+      'Check its source and permissions',
+      'Give it every permission',
+      'Disable phone security',
+    ],
     answer: 0,
-    explain: "Use trusted app stores and review the permissions an app requests.",
+    explain: 'Use trusted app stores and review the permissions an app requests.',
   },
   {
-    q: "A job offer promises a high salary but asks for a registration fee. What is safest?",
-    options: ["Pay quickly", "Verify the company and offer", "Send your banking PIN"],
+    q: 'A job offer promises a high salary but asks for a registration fee. What is safest?',
+    options: ['Pay quickly', 'Verify the company and offer', 'Send your banking PIN'],
     answer: 1,
-    explain: "Legitimate employers generally do not ask applicants to pay to secure a job.",
+    explain: 'Legitimate employers generally do not ask applicants to pay to secure a job.',
   },
   {
-    q: "What is a good way to protect your online accounts?",
-    options: ["Reuse one password everywhere", "Turn off security alerts", "Use unique passwords and two-factor authentication"],
+    q: 'What is a good way to protect your online accounts?',
+    options: [
+      'Reuse one password everywhere',
+      'Turn off security alerts',
+      'Use unique passwords and two-factor authentication',
+    ],
     answer: 2,
-    explain: "Unique passwords and two-factor authentication add important layers of protection.",
+    explain: 'Unique passwords and two-factor authentication add important layers of protection.',
   },
 ];
 
@@ -127,51 +137,45 @@ function readStorage<T>(key: string, fallback: T): T {
 }
 
 function App() {
-  const [page, setPage] = useState<Page>("Home");
+  const [page, setPage] = useState<Page>('Home');
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [url, setUrl] = useState("");
-  const [scanResult, setScanResult] = useState("");
-  const [scanHistory, setScanHistory] = useState<string[]>(() =>
-    readStorage("CyWare-scans", [])
-  );
-  const [completed, setCompleted] = useState<string[]>(() =>
-    readStorage("CyWare-topics", [])
-  );
+  const [url, setUrl] = useState('');
+  const [scanResult, setScanResult] = useState('');
+  const [scanHistory, setScanHistory] = useState<string[]>(() => readStorage('CyWare-scans', []));
+  const [completed, setCompleted] = useState<string[]>(() => readStorage('CyWare-topics', []));
   const [quizIndex, setQuizIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [answers, setAnswers] = useState<number[]>([]);
   const [quizFinished, setQuizFinished] = useState(false);
-  const [bestScore, setBestScore] = useState<number>(() =>
-    readStorage("CyWare-best-score", 0)
-  );
-  const [user, setUser] = useState(() => localStorage.getItem("CyWare-user") || "");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loginMessage, setLoginMessage] = useState("");
+  const [bestScore, setBestScore] = useState<number>(() => readStorage('CyWare-best-score', 0));
+  const [user, setUser] = useState(() => localStorage.getItem('CyWare-user') || '');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loginMessage, setLoginMessage] = useState('');
 
   useEffect(() => {
-    localStorage.setItem("CyWare-scans", JSON.stringify(scanHistory));
+    localStorage.setItem('CyWare-scans', JSON.stringify(scanHistory));
   }, [scanHistory]);
 
   useEffect(() => {
-    localStorage.setItem("CyWare-topics", JSON.stringify(completed));
+    localStorage.setItem('CyWare-topics', JSON.stringify(completed));
   }, [completed]);
 
   useEffect(() => {
-    localStorage.setItem("CyWare-best-score", JSON.stringify(bestScore));
+    localStorage.setItem('CyWare-best-score', JSON.stringify(bestScore));
   }, [bestScore]);
 
   const goTo = (nextPage: Page) => {
     setPage(nextPage);
     setMobileMenu(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const checkUrl = () => {
     const value = url.trim();
 
     if (!value) {
-      setScanResult("Please enter a website address first.");
+      setScanResult('Please enter a website address first.');
       return;
     }
 
@@ -179,9 +183,7 @@ function App() {
 
     try {
       parsed = new URL(
-        value.startsWith("http://") || value.startsWith("https://")
-          ? value
-          : `https://${value}`
+        value.startsWith('http://') || value.startsWith('https://') ? value : `https://${value}`,
       );
     } catch {
       setScanResult("That doesn't look like a valid website address. Please check it.");
@@ -190,24 +192,22 @@ function App() {
 
     const hostname = parsed.hostname.toLowerCase();
     const suspiciousWords = [
-      "login",
-      "verify",
-      "secure",
-      "account",
-      "update",
-      "free",
-      "prize",
-      "gift",
-      "claim",
-      "bank",
+      'login',
+      'verify',
+      'secure',
+      'account',
+      'update',
+      'free',
+      'prize',
+      'gift',
+      'claim',
+      'bank',
     ];
 
-    const hasSuspiciousWord = suspiciousWords.some((word) =>
-      hostname.includes(word)
-    );
+    const hasSuspiciousWord = suspiciousWords.some((word) => hostname.includes(word));
     const hasUnusualEnding = /\.(xyz|top|click|work|gq|tk)$/i.test(hostname);
     const isIpAddress = /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname);
-    const isHttp = parsed.protocol === "http:";
+    const isHttp = parsed.protocol === 'http:';
 
     const suspicious = hasSuspiciousWord || hasUnusualEnding || isIpAddress || isHttp;
 
@@ -224,7 +224,7 @@ function App() {
     setSelected(null);
     setAnswers([]);
     setQuizFinished(false);
-    goTo("Cyber Quiz");
+    goTo('Cyber Quiz');
   };
 
   const chooseAnswer = (answerIndex: number) => {
@@ -240,9 +240,8 @@ function App() {
     } else {
       const finalAnswers = [...answers];
       const score = finalAnswers.reduce(
-        (total, answer, index) =>
-          total + (answer === questions[index].answer ? 1 : 0),
-        0
+        (total, answer, index) => total + (answer === questions[index].answer ? 1 : 0),
+        0,
       );
       setBestScore((previous) => Math.max(previous, score));
       setQuizFinished(true);
@@ -250,16 +249,13 @@ function App() {
   };
 
   const score = answers.reduce(
-    (total, answer, index) =>
-      total + (answer === questions[index].answer ? 1 : 0),
-    0
+    (total, answer, index) => total + (answer === questions[index].answer ? 1 : 0),
+    0,
   );
 
   const toggleTopic = (title: string) => {
     setCompleted((previous) =>
-      previous.includes(title)
-        ? previous.filter((item) => item !== title)
-        : [...previous, title]
+      previous.includes(title) ? previous.filter((item) => item !== title) : [...previous, title],
     );
   };
 
@@ -267,39 +263,35 @@ function App() {
     event.preventDefault();
 
     if (!email.trim() || !password.trim()) {
-      setLoginMessage("Please enter both your email and password.");
+      setLoginMessage('Please enter both your email and password.');
       return;
     }
 
-    const displayName = email.split("@")[0] || "CyWare User";
+    const displayName = email.split('@')[0] || 'CyWare User';
     setUser(displayName);
-    localStorage.setItem("CyWare-user", displayName);
+    localStorage.setItem('CyWare-user', displayName);
     setLoginMessage("You're signed in to this demo!");
-    setPassword("");
-    goTo("Dashboard");
+    setPassword('');
+    goTo('Dashboard');
   };
 
   const logout = () => {
-    localStorage.removeItem("CyWare-user");
-    setUser("");
-    setEmail("");
-    goTo("Home");
+    localStorage.removeItem('CyWare-user');
+    setUser('');
+    setEmail('');
+    goTo('Home');
   };
 
-  const navItems: Page[] = [
-    "Home",
-    "Threat Scanner",
-    "Cyber Quiz",
-    "Learn & Protect",
-    "Dashboard",
-  ];
+  const navItems: Page[] = ['Home', 'Threat Scanner', 'Cyber Quiz', 'Learn & Protect', 'Dashboard'];
 
   return (
     <div className="app-shell">
       <header className="navbar">
-        <button className="brand" onClick={() => goTo("Home")} aria-label="CyWare home">
+        <button className="brand" onClick={() => goTo('Home')} aria-label="CyWare home">
           <span className="brand-mark">C</span>
-          <span>Cy<span className="green-text">Ware</span></span>
+          <span>
+            Cy<span className="green-text">Ware</span>
+          </span>
         </button>
 
         <button
@@ -307,25 +299,25 @@ function App() {
           onClick={() => setMobileMenu((open) => !open)}
           aria-label="Toggle navigation"
         >
-          {mobileMenu ? "✕" : "☰"}
+          {mobileMenu ? '✕' : '☰'}
         </button>
 
-        <nav className={`nav-links ${mobileMenu ? "nav-open" : ""}`}>
+        <nav className={`nav-links ${mobileMenu ? 'nav-open' : ''}`}>
           {navItems.map((item) => (
             <button
               key={item}
-              className={`nav-link ${page === item ? "active" : ""}`}
+              className={`nav-link ${page === item ? 'active' : ''}`}
               onClick={() => goTo(item)}
             >
               {item}
             </button>
           ))}
           {user ? (
-            <button className="nav-cta" onClick={() => goTo("Dashboard")}>
+            <button className="nav-cta" onClick={() => goTo('Dashboard')}>
               My Account
             </button>
           ) : (
-            <button className="nav-cta" onClick={() => goTo("Login")}>
+            <button className="nav-cta" onClick={() => goTo('Login')}>
               Get Started <span>↗</span>
             </button>
           )}
@@ -333,7 +325,7 @@ function App() {
       </header>
 
       <main>
-        {page === "Home" && (
+        {page === 'Home' && (
           <>
             <section className="hero section-wrap">
               <div className="hero-content">
@@ -347,15 +339,14 @@ function App() {
                   Stay <span className="green-text">Smart.</span>
                 </h1>
                 <p className="hero-description">
-                  The digital world is full of possibilities. Learn to explore it
-                  confidently with the knowledge and tools to protect yourself
-                  from online threats.
+                  The digital world is full of possibilities. Learn to explore it confidently with
+                  the knowledge and tools to protect yourself from online threats.
                 </p>
                 <div className="hero-actions">
-                  <button className="button-primary" onClick={() => goTo("Threat Scanner")}>
+                  <button className="button-primary" onClick={() => goTo('Threat Scanner')}>
                     Explore Protection <span>↗</span>
                   </button>
-                  <button className="button-secondary" onClick={() => goTo("Learn & Protect")}>
+                  <button className="button-secondary" onClick={() => goTo('Learn & Protect')}>
                     Start Learning <span>→</span>
                   </button>
                 </div>
@@ -388,7 +379,9 @@ function App() {
 
             <section className="stats section-wrap">
               <div className="stat-item">
-                <strong>24<span>/7</span></strong>
+                <strong>
+                  24<span>/7</span>
+                </strong>
                 <p>Stay aware, stay protected</p>
               </div>
               <div className="stat-item">
@@ -409,13 +402,15 @@ function App() {
               <div className="section-heading">
                 <div>
                   <div className="eyebrow">YOUR SAFETY TOOLKIT</div>
-                  <h2>Take control of your <span className="green-text">digital life.</span></h2>
+                  <h2>
+                    Take control of your <span className="green-text">digital life.</span>
+                  </h2>
                 </div>
                 <p>Everything you need to build safer online habits, all in one place.</p>
               </div>
 
               <div className="tool-grid">
-                <button className="tool-card" onClick={() => goTo("Threat Scanner")}>
+                <button className="tool-card" onClick={() => goTo('Threat Scanner')}>
                   <span className="tool-icon">⌕</span>
                   <span className="tool-arrow">↗</span>
                   <h3>Threat Scanner</h3>
@@ -429,7 +424,7 @@ function App() {
                   <p>Test your knowledge and discover how cyber-aware you are.</p>
                   <span className="card-link">Take the quiz →</span>
                 </button>
-                <button className="tool-card" onClick={() => goTo("Learn & Protect")}>
+                <button className="tool-card" onClick={() => goTo('Learn & Protect')}>
                   <span className="tool-icon">▤</span>
                   <span className="tool-arrow">↗</span>
                   <h3>Learn & Protect</h3>
@@ -442,22 +437,29 @@ function App() {
             <section className="bottom-banner section-wrap">
               <div>
                 <div className="eyebrow">A SMARTER WAY TO STAY SAFE</div>
-                <h2>Your first line of defence is <span className="green-text">awareness.</span></h2>
+                <h2>
+                  Your first line of defence is <span className="green-text">awareness.</span>
+                </h2>
                 <p>Build safer habits one step at a time.</p>
               </div>
-              <button className="button-primary" onClick={() => goTo("Learn & Protect")}>
+              <button className="button-primary" onClick={() => goTo('Learn & Protect')}>
                 Start your journey <span>↗</span>
               </button>
             </section>
           </>
         )}
 
-        {page === "Threat Scanner" && (
+        {page === 'Threat Scanner' && (
           <section className="page-section section-wrap">
             <div className="page-intro">
               <div className="eyebrow">CHECK BEFORE YOU CLICK</div>
-              <h1>Threat <span className="green-text">Scanner.</span></h1>
-              <p>Enter a website address to run a simple demonstration check for common warning signs.</p>
+              <h1>
+                Threat <span className="green-text">Scanner.</span>
+              </h1>
+              <p>
+                Enter a website address to run a simple demonstration check for common warning
+                signs.
+              </p>
             </div>
 
             <div className="scanner-panel panel">
@@ -479,18 +481,23 @@ function App() {
                   placeholder="https://example.com"
                   aria-label="Website address"
                 />
-                <button className="button-primary" type="submit">Check link →</button>
+                <button className="button-primary" type="submit">
+                  Check link →
+                </button>
               </form>
 
               {scanResult && (
-                <div className={`scan-result ${scanResult.startsWith("⚠️") ? "warning" : scanResult.startsWith("✓") ? "safe" : ""}`}>
+                <div
+                  className={`scan-result ${scanResult.startsWith('⚠️') ? 'warning' : scanResult.startsWith('✓') ? 'safe' : ''}`}
+                >
                   {scanResult}
                 </div>
               )}
 
               <div className="scanner-disclaimer">
                 <span>ⓘ</span>
-                This is an educational demo, not a real-time security scanner. It cannot confirm whether a website is safe.
+                This is an educational demo, not a real-time security scanner. It cannot confirm
+                whether a website is safe.
               </div>
             </div>
 
@@ -526,11 +533,13 @@ function App() {
           </section>
         )}
 
-        {page === "Cyber Quiz" && (
+        {page === 'Cyber Quiz' && (
           <section className="page-section section-wrap">
             <div className="page-intro">
               <div className="eyebrow">PUT YOUR KNOWLEDGE TO THE TEST</div>
-              <h1>Cyber <span className="green-text">Quiz.</span></h1>
+              <h1>
+                Cyber <span className="green-text">Quiz.</span>
+              </h1>
               <p>Eight quick questions. One smarter, safer you.</p>
             </div>
 
@@ -538,20 +547,27 @@ function App() {
               {!quizFinished ? (
                 <>
                   <div className="quiz-topline">
-                    <span>QUESTION {quizIndex + 1} <span className="muted">/ {questions.length}</span></span>
-                    <span className="green-text">{Math.round(((quizIndex + 1) / questions.length) * 100)}% completed</span>
+                    <span>
+                      QUESTION {quizIndex + 1} <span className="muted">/ {questions.length}</span>
+                    </span>
+                    <span className="green-text">
+                      {Math.round(((quizIndex + 1) / questions.length) * 100)}% completed
+                    </span>
                   </div>
                   <div className="progress-track">
-                    <div className="progress-fill" style={{ width: `${((quizIndex + 1) / questions.length) * 100}%` }} />
+                    <div
+                      className="progress-fill"
+                      style={{ width: `${((quizIndex + 1) / questions.length) * 100}%` }}
+                    />
                   </div>
                   <h2 className="question-title">{questions[quizIndex].q}</h2>
                   <div className="answer-list">
                     {questions[quizIndex].options.map((option, index) => {
                       const isSelected = selected === index;
                       const isCorrect = questions[quizIndex].answer === index;
-                      let className = "answer-option";
-                      if (selected !== null && isCorrect) className += " correct";
-                      else if (isSelected) className += " incorrect";
+                      let className = 'answer-option';
+                      if (selected !== null && isCorrect) className += ' correct';
+                      else if (isSelected) className += ' incorrect';
 
                       return (
                         <button
@@ -571,7 +587,11 @@ function App() {
 
                   {selected !== null && (
                     <div className="answer-explanation">
-                      <strong>{selected === questions[quizIndex].answer ? "Correct answer!" : "Not quite!"}</strong>
+                      <strong>
+                        {selected === questions[quizIndex].answer
+                          ? 'Correct answer!'
+                          : 'Not quite!'}
+                      </strong>
                       <p>{questions[quizIndex].explain}</p>
                     </div>
                   )}
@@ -583,7 +603,7 @@ function App() {
                       onClick={nextQuestion}
                       disabled={selected === null}
                     >
-                      {quizIndex === questions.length - 1 ? "See my score →" : "Next question →"}
+                      {quizIndex === questions.length - 1 ? 'See my score →' : 'Next question →'}
                     </button>
                   </div>
                 </>
@@ -591,19 +611,32 @@ function App() {
                 <div className="quiz-complete">
                   <div className="completion-icon">✳</div>
                   <div className="eyebrow">QUIZ COMPLETED</div>
-                  <h2>You scored <span className="green-text">{score}/{questions.length}</span></h2>
+                  <h2>
+                    You scored{' '}
+                    <span className="green-text">
+                      {score}/{questions.length}
+                    </span>
+                  </h2>
                   <p>
                     {score === questions.length
-                      ? "Perfect score! Your cyber safety knowledge is looking sharp."
+                      ? 'Perfect score! Your cyber safety knowledge is looking sharp.'
                       : score >= 5
-                      ? "Great work! Keep learning and stay alert online."
-                      : "Good start! Explore the learning topics and give it another try."}
+                        ? 'Great work! Keep learning and stay alert online.'
+                        : 'Good start! Explore the learning topics and give it another try.'}
                   </p>
-                  <div className="score-number">{Math.round((score / questions.length) * 100)}%</div>
-                  <p className="muted">Your best score: {bestScore}/{questions.length}</p>
+                  <div className="score-number">
+                    {Math.round((score / questions.length) * 100)}%
+                  </div>
+                  <p className="muted">
+                    Your best score: {bestScore}/{questions.length}
+                  </p>
                   <div className="hero-actions centered-actions">
-                    <button className="button-primary" onClick={startQuiz}>Try again ↻</button>
-                    <button className="button-secondary" onClick={() => goTo("Learn & Protect")}>Learn more →</button>
+                    <button className="button-primary" onClick={startQuiz}>
+                      Try again ↻
+                    </button>
+                    <button className="button-secondary" onClick={() => goTo('Learn & Protect')}>
+                      Learn more →
+                    </button>
                   </div>
                 </div>
               )}
@@ -611,23 +644,30 @@ function App() {
           </section>
         )}
 
-        {page === "Learn & Protect" && (
+        {page === 'Learn & Protect' && (
           <section className="page-section section-wrap">
             <div className="page-intro">
               <div className="eyebrow">KNOW THE RISKS. OWN YOUR SAFETY.</div>
-              <h1>Learn & <span className="green-text">Protect.</span></h1>
+              <h1>
+                Learn & <span className="green-text">Protect.</span>
+              </h1>
               <p>Explore common online threats and learn simple ways to protect yourself.</p>
             </div>
 
             <div className="learning-progress panel">
               <div>
                 <span className="eyebrow">YOUR LEARNING JOURNEY</span>
-                <h3>{completed.length} of {topics.length} topics completed</h3>
+                <h3>
+                  {completed.length} of {topics.length} topics completed
+                </h3>
               </div>
               <div className="learning-progress-right">
                 <strong>{Math.round((completed.length / topics.length) * 100)}%</strong>
                 <div className="progress-track">
-                  <div className="progress-fill" style={{ width: `${(completed.length / topics.length) * 100}%` }} />
+                  <div
+                    className="progress-fill"
+                    style={{ width: `${(completed.length / topics.length) * 100}%` }}
+                  />
                 </div>
               </div>
             </div>
@@ -636,7 +676,7 @@ function App() {
               {topics.map((topic, index) => {
                 const isDone = completed.includes(topic.title);
                 return (
-                  <article className={`topic-card ${isDone ? "topic-done" : ""}`} key={topic.title}>
+                  <article className={`topic-card ${isDone ? 'topic-done' : ''}`} key={topic.title}>
                     <div className="topic-card-top">
                       <span className="topic-icon">{topic.icon}</span>
                       <span className="topic-number">0{index + 1}</span>
@@ -647,8 +687,11 @@ function App() {
                       <strong>SAFETY TIP</strong>
                       <p>{topic.tip}</p>
                     </div>
-                    <button className={`topic-button ${isDone ? "completed-button" : ""}`} onClick={() => toggleTopic(topic.title)}>
-                      {isDone ? "✓ Completed" : "Mark as learned →"}
+                    <button
+                      className={`topic-button ${isDone ? 'completed-button' : ''}`}
+                      onClick={() => toggleTopic(topic.title)}
+                    >
+                      {isDone ? '✓ Completed' : 'Mark as learned →'}
                     </button>
                   </article>
                 );
@@ -657,18 +700,20 @@ function App() {
           </section>
         )}
 
-        {page === "Dashboard" && (
+        {page === 'Dashboard' && (
           <section className="page-section section-wrap">
             <div className="page-intro">
               <div className="eyebrow">YOUR PERSONAL SPACE</div>
-              <h1>Your <span className="green-text">Dashboard.</span></h1>
+              <h1>
+                Your <span className="green-text">Dashboard.</span>
+              </h1>
               <p>Keep track of your learning and cyber safety progress.</p>
             </div>
 
             <div className="welcome-panel panel">
               <div>
                 <div className="eyebrow">WELCOME BACK</div>
-                <h2>{user ? `Hey, ${user}!` : "Hey, cyber explorer!"}</h2>
+                <h2>{user ? `Hey, ${user}!` : 'Hey, cyber explorer!'}</h2>
                 <p className="muted">Every safer click is a step in the right direction.</p>
               </div>
               <span className="welcome-symbol">✳</span>
@@ -677,12 +722,18 @@ function App() {
             <div className="dashboard-grid">
               <div className="dashboard-stat panel">
                 <span className="dashboard-stat-icon">▤</span>
-                <strong>{completed.length}<small>/{topics.length}</small></strong>
+                <strong>
+                  {completed.length}
+                  <small>/{topics.length}</small>
+                </strong>
                 <p>Topics completed</p>
               </div>
               <div className="dashboard-stat panel">
                 <span className="dashboard-stat-icon">✳</span>
-                <strong>{bestScore}<small>/{questions.length}</small></strong>
+                <strong>
+                  {bestScore}
+                  <small>/{questions.length}</small>
+                </strong>
                 <p>Best quiz score</p>
               </div>
               <div className="dashboard-stat panel">
@@ -697,30 +748,49 @@ function App() {
                 <h3>Learning progress</h3>
                 {topics.map((topic) => (
                   <div className="dashboard-topic" key={topic.title}>
-                    <span>{topic.icon} {topic.title}</span>
-                    <span className={completed.includes(topic.title) ? "green-text" : "muted"}>
-                      {completed.includes(topic.title) ? "Completed ✓" : "Not started"}
+                    <span>
+                      {topic.icon} {topic.title}
+                    </span>
+                    <span className={completed.includes(topic.title) ? 'green-text' : 'muted'}>
+                      {completed.includes(topic.title) ? 'Completed ✓' : 'Not started'}
                     </span>
                   </div>
                 ))}
               </div>
               <div className="panel dashboard-side">
                 <h3>Keep building good habits.</h3>
-                <p>Review a topic, take the quiz, or check a suspicious link with the demo scanner.</p>
-                <button className="button-primary full-button" onClick={() => goTo("Learn & Protect")}>Continue learning →</button>
-                {user && <button className="logout-button" onClick={logout}>Sign out</button>}
-                {!user && <button className="logout-button" onClick={() => goTo("Login")}>Sign in to demo</button>}
+                <p>
+                  Review a topic, take the quiz, or check a suspicious link with the demo scanner.
+                </p>
+                <button
+                  className="button-primary full-button"
+                  onClick={() => goTo('Learn & Protect')}
+                >
+                  Continue learning →
+                </button>
+                {user && (
+                  <button className="logout-button" onClick={logout}>
+                    Sign out
+                  </button>
+                )}
+                {!user && (
+                  <button className="logout-button" onClick={() => goTo('Login')}>
+                    Sign in to demo
+                  </button>
+                )}
               </div>
             </div>
           </section>
         )}
 
-        {page === "Login" && (
+        {page === 'Login' && (
           <section className="page-section section-wrap login-section">
             <div className="login-card panel">
               <div className="login-mark">C</div>
               <div className="eyebrow">WELCOME TO CyWare</div>
-              <h1>Let's get <span className="green-text">started.</span></h1>
+              <h1>
+                Let's get <span className="green-text">started.</span>
+              </h1>
               <p className="muted">Sign in to your local demo dashboard.</p>
               <form className="login-form" onSubmit={login}>
                 <label htmlFor="email">Email address</label>
@@ -741,11 +811,17 @@ function App() {
                   placeholder="Enter any demo password"
                   required
                 />
-                <button className="button-primary full-button" type="submit">Continue →</button>
+                <button className="button-primary full-button" type="submit">
+                  Continue →
+                </button>
               </form>
               {loginMessage && <p className="login-message">{loginMessage}</p>}
-              <p className="login-note">Demo only: this form does not create a real account or authenticate with a server.</p>
-              <button className="text-button" onClick={() => goTo("Home")}>← Back to home</button>
+              <p className="login-note">
+                Demo only: this form does not create a real account or authenticate with a server.
+              </p>
+              <button className="text-button" onClick={() => goTo('Home')}>
+                ← Back to home
+              </button>
             </div>
           </section>
         )}
@@ -753,12 +829,16 @@ function App() {
 
       <footer className="footer">
         <div className="footer-inner section-wrap">
-          <button className="brand footer-brand" onClick={() => goTo("Home")}>
+          <button className="brand footer-brand" onClick={() => goTo('Home')}>
             <span className="brand-mark">C</span>
-            <span>Cy<span className="green-text">Ware</span></span>
+            <span>
+              Cy<span className="green-text">Ware</span>
+            </span>
           </button>
           <p>Stay aware. Stay secure. Stay in control.</p>
-          <span className="footer-copy">© {new Date().getFullYear()} CyWare. Educational demo.</span>
+          <span className="footer-copy">
+            © {new Date().getFullYear()} CyWare. Educational demo.
+          </span>
         </div>
       </footer>
     </div>
