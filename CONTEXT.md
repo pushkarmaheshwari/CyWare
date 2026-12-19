@@ -4,13 +4,15 @@
 
 **Stack:** React + Vite + TypeScript, Supabase (database), ESLint + Prettier. Node 20.
 
-**Pages:** Home, Scan (text/URL analysis), Awareness (phishing, digital arrest scams, malicious apps), Quiz, Dashboard (personal scan history and quiz stats).
+**Pages:** Home, Scan (text/URL analysis), Awareness, Quiz, Dashboard.
+
+**Quiz:** Nine topics, each with 40 verified MCQs and a first-person branching story. Stories have 15 nodes, three safer endings, and one bad ending; routes take 3–10 decisions. Only reviewed and graph-valid story content is playable. Quiz progress and best basic score are stored locally in the browser, not in Supabase. See [`docs/notes/feature-quiz.md`](docs/notes/feature-quiz.md) for implementation and review details.
 
 **Planned folder structure (`src/`):**
 - `pages/`: one file per page/route
 - `components/`: reusable UI pieces
 - `lib/detection/`: rule-based detection (keyword lists, URL pattern checks, risk scoring). Pure functions, easy to test.
-- `data/`: awareness content and quiz questions as typed data
+- `data/`: awareness content and typed quiz questions/story graphs
 - `services/`: Supabase client and database calls
 - `types/`: shared TypeScript types
 

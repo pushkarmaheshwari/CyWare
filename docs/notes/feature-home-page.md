@@ -21,4 +21,4 @@ The full CyWare frontend: <list the pages/sections, e.g. Home, Scan, Awareness, 
 <what AI helped with, and what was checked by running the app>
 
 ## Open questions for review
-- Backend and Supabase connection still to do (quiz, scan history, dashboard).
+- Backend and Supabase integration remains for syncing quiz progress/scores, scan history, and dashboard data; the quiz currently stores progress and its best basic score in browser local storage.
