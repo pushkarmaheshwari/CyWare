@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Quiz from './pages/Quiz';
 
 type Page = 'Home' | 'Threat Scanner' | 'Cyber Quiz' | 'Learn & Protect' | 'Dashboard' | 'Login';
 
@@ -60,73 +61,6 @@ const topics: Topic[] = [
   },
 ];
 
-const questions = [
-  {
-    q: 'Someone calls asking for your OTP to verify your bank account. What should you do?',
-    options: ['Share it if they sound genuine', 'Never share it', 'Send it by message'],
-    answer: 1,
-    explain: 'Your OTP is private. Banks and legitimate services will never ask you to reveal it.',
-  },
-  {
-    q: 'You receive a suspicious link from an unknown number. What is safest?',
-    options: [
-      'Click it to check',
-      'Forward it to friends',
-      'Avoid opening it and verify the sender',
-    ],
-    answer: 2,
-    explain: 'Unknown links can lead to phishing websites or malicious downloads.',
-  },
-  {
-    q: 'A caller threatens to digitally arrest you unless you pay money. What should you do?',
-    options: ['Pay immediately', 'Stay calm and report the scam', 'Share your bank details'],
-    answer: 1,
-    explain: 'Digital arrest threats are a known scam tactic. Do not transfer money.',
-  },
-  {
-    q: 'Which password is the strongest?',
-    options: ['12345678', 'Your first name', 'A long, unique password or passphrase'],
-    answer: 2,
-    explain: 'Long, unique passwords are harder to guess. Use a password manager if possible.',
-  },
-  {
-    q: 'Someone sends you a QR code and says you must scan it to receive money. What should you do?',
-    options: [
-      'Scan and enter your PIN',
-      'Be cautious and verify the request',
-      'Share your UPI PIN',
-    ],
-    answer: 1,
-    explain: 'Scanning a QR code and entering your UPI PIN can authorise a payment.',
-  },
-  {
-    q: 'What should you do before installing an unfamiliar app?',
-    options: [
-      'Check its source and permissions',
-      'Give it every permission',
-      'Disable phone security',
-    ],
-    answer: 0,
-    explain: 'Use trusted app stores and review the permissions an app requests.',
-  },
-  {
-    q: 'A job offer promises a high salary but asks for a registration fee. What is safest?',
-    options: ['Pay quickly', 'Verify the company and offer', 'Send your banking PIN'],
-    answer: 1,
-    explain: 'Legitimate employers generally do not ask applicants to pay to secure a job.',
-  },
-  {
-    q: 'What is a good way to protect your online accounts?',
-    options: [
-      'Reuse one password everywhere',
-      'Turn off security alerts',
-      'Use unique passwords and two-factor authentication',
-    ],
-    answer: 2,
-    explain: 'Unique passwords and two-factor authentication add important layers of protection.',
-  },
-];
-
 function readStorage<T>(key: string, fallback: T): T {
   try {
     const saved = localStorage.getItem(key);
@@ -143,11 +77,9 @@ function App() {
   const [scanResult, setScanResult] = useState('');
   const [scanHistory, setScanHistory] = useState<string[]>(() => readStorage('CyWare-scans', []));
   const [completed, setCompleted] = useState<string[]>(() => readStorage('CyWare-topics', []));
-  const [quizIndex, setQuizIndex] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [answers, setAnswers] = useState<number[]>([]);
-  const [quizFinished, setQuizFinished] = useState(false);
-  const [bestScore, setBestScore] = useState<number>(() => readStorage('CyWare-best-score', 0));
+  const [bestScore, setBestScore] = useState<number>(() =>
+    readStorage('CyWare-best-score-percent', 0),
+  );
   const [user, setUser] = useState(() => localStorage.getItem('CyWare-user') || '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -162,7 +94,7 @@ function App() {
   }, [completed]);
 
   useEffect(() => {
-    localStorage.setItem('CyWare-best-score', JSON.stringify(bestScore));
+    localStorage.setItem('CyWare-best-score-percent', JSON.stringify(bestScore));
   }, [bestScore]);
 
   const goTo = (nextPage: Page) => {
@@ -218,40 +150,6 @@ function App() {
     setScanResult(result);
     setScanHistory((previous) => [hostname, ...previous].slice(0, 5));
   };
-
-  const startQuiz = () => {
-    setQuizIndex(0);
-    setSelected(null);
-    setAnswers([]);
-    setQuizFinished(false);
-    goTo('Cyber Quiz');
-  };
-
-  const chooseAnswer = (answerIndex: number) => {
-    if (selected !== null) return;
-    setSelected(answerIndex);
-    setAnswers((previous) => [...previous, answerIndex]);
-  };
-
-  const nextQuestion = () => {
-    if (quizIndex < questions.length - 1) {
-      setQuizIndex((previous) => previous + 1);
-      setSelected(null);
-    } else {
-      const finalAnswers = [...answers];
-      const score = finalAnswers.reduce(
-        (total, answer, index) => total + (answer === questions[index].answer ? 1 : 0),
-        0,
-      );
-      setBestScore((previous) => Math.max(previous, score));
-      setQuizFinished(true);
-    }
-  };
-
-  const score = answers.reduce(
-    (total, answer, index) => total + (answer === questions[index].answer ? 1 : 0),
-    0,
-  );
 
   const toggleTopic = (title: string) => {
     setCompleted((previous) =>
@@ -417,7 +315,7 @@ function App() {
                   <p>Check suspicious website addresses with our basic safety demo.</p>
                   <span className="card-link">Explore scanner →</span>
                 </button>
-                <button className="tool-card" onClick={startQuiz}>
+                <button className="tool-card" onClick={() => goTo('Cyber Quiz')}>
                   <span className="tool-icon">✳</span>
                   <span className="tool-arrow">↗</span>
                   <h3>Cyber Quiz</h3>
@@ -534,114 +432,11 @@ function App() {
         )}
 
         {page === 'Cyber Quiz' && (
-          <section className="page-section section-wrap">
-            <div className="page-intro">
-              <div className="eyebrow">PUT YOUR KNOWLEDGE TO THE TEST</div>
-              <h1>
-                Cyber <span className="green-text">Quiz.</span>
-              </h1>
-              <p>Eight quick questions. One smarter, safer you.</p>
-            </div>
-
-            <div className="quiz-panel panel">
-              {!quizFinished ? (
-                <>
-                  <div className="quiz-topline">
-                    <span>
-                      QUESTION {quizIndex + 1} <span className="muted">/ {questions.length}</span>
-                    </span>
-                    <span className="green-text">
-                      {Math.round(((quizIndex + 1) / questions.length) * 100)}% completed
-                    </span>
-                  </div>
-                  <div className="progress-track">
-                    <div
-                      className="progress-fill"
-                      style={{ width: `${((quizIndex + 1) / questions.length) * 100}%` }}
-                    />
-                  </div>
-                  <h2 className="question-title">{questions[quizIndex].q}</h2>
-                  <div className="answer-list">
-                    {questions[quizIndex].options.map((option, index) => {
-                      const isSelected = selected === index;
-                      const isCorrect = questions[quizIndex].answer === index;
-                      let className = 'answer-option';
-                      if (selected !== null && isCorrect) className += ' correct';
-                      else if (isSelected) className += ' incorrect';
-
-                      return (
-                        <button
-                          className={className}
-                          key={option}
-                          onClick={() => chooseAnswer(index)}
-                          disabled={selected !== null}
-                        >
-                          <span className="answer-letter">{String.fromCharCode(65 + index)}</span>
-                          {option}
-                          {selected !== null && isCorrect && <span className="answer-mark">✓</span>}
-                          {isSelected && !isCorrect && <span className="answer-mark">✕</span>}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {selected !== null && (
-                    <div className="answer-explanation">
-                      <strong>
-                        {selected === questions[quizIndex].answer
-                          ? 'Correct answer!'
-                          : 'Not quite!'}
-                      </strong>
-                      <p>{questions[quizIndex].explain}</p>
-                    </div>
-                  )}
-
-                  <div className="quiz-footer">
-                    <span className="muted">Choose the best answer.</span>
-                    <button
-                      className="button-primary"
-                      onClick={nextQuestion}
-                      disabled={selected === null}
-                    >
-                      {quizIndex === questions.length - 1 ? 'See my score →' : 'Next question →'}
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <div className="quiz-complete">
-                  <div className="completion-icon">✳</div>
-                  <div className="eyebrow">QUIZ COMPLETED</div>
-                  <h2>
-                    You scored{' '}
-                    <span className="green-text">
-                      {score}/{questions.length}
-                    </span>
-                  </h2>
-                  <p>
-                    {score === questions.length
-                      ? 'Perfect score! Your cyber safety knowledge is looking sharp.'
-                      : score >= 5
-                        ? 'Great work! Keep learning and stay alert online.'
-                        : 'Good start! Explore the learning topics and give it another try.'}
-                  </p>
-                  <div className="score-number">
-                    {Math.round((score / questions.length) * 100)}%
-                  </div>
-                  <p className="muted">
-                    Your best score: {bestScore}/{questions.length}
-                  </p>
-                  <div className="hero-actions centered-actions">
-                    <button className="button-primary" onClick={startQuiz}>
-                      Try again ↻
-                    </button>
-                    <button className="button-secondary" onClick={() => goTo('Learn & Protect')}>
-                      Learn more →
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </section>
+          <Quiz
+            bestScore={bestScore}
+            onFinish={(finalScore) => setBestScore((previous) => Math.max(previous, finalScore))}
+            onLearnMore={() => goTo('Learn & Protect')}
+          />
         )}
 
         {page === 'Learn & Protect' && (
@@ -730,11 +525,8 @@ function App() {
               </div>
               <div className="dashboard-stat panel">
                 <span className="dashboard-stat-icon">✳</span>
-                <strong>
-                  {bestScore}
-                  <small>/{questions.length}</small>
-                </strong>
-                <p>Best quiz score</p>
+                <strong>{bestScore}%</strong>
+                <p>Best basic quiz score</p>
               </div>
               <div className="dashboard-stat panel">
                 <span className="dashboard-stat-icon">⌕</span>
