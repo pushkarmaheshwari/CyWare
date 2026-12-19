@@ -2,9 +2,21 @@
 
 A cyber security awareness web platform that helps people recognise **phishing**, **digital arrest scams** and **malicious apps**.
 
-Features: suspicious text/URL scanner (rule-based Low/Medium/High risk), awareness pages, quizzes, and a personal dashboard.
+Features: suspicious text/URL scanner (rule-based Low/Medium/High risk), awareness pages, a topic-based cyber-safety quiz, and a personal dashboard.
 
 > Cyware is an awareness and preliminary screening tool. It does not guarantee detection of every threat.
+
+## Cyber Quiz
+
+The quiz covers nine topics: phishing, digital-arrest scams, malicious apps, OTP scams, UPI/payment scams, fake jobs, investment scams, social engineering, and account security.
+
+- Each topic has 40 verified multiple-choice questions.
+- Each topic also has a first-person branching story with 15 decision nodes, three safer endings, and one bad ending. A playthrough takes 3–10 decisions; specific unsafe choices can end the story early.
+- Bad outcomes use a red danger treatment. Consequences stay hidden until the ending, which includes a path recap and safer alternatives for unsafe choices.
+- Only verified story graphs are playable. A story and all its nodes need valid review metadata, and the graph must pass structural validation. Story data and review metadata live in [`src/data/quizQuestions.ts`](src/data/quizQuestions.ts).
+- Quiz progress and the best basic-quiz percentage are stored in the browser; they are not synced to Supabase. Story outcomes are not scored numerically.
+
+Run `npm run build` and `npm run lint` to validate changes.
 
 ## Tech stack
 

@@ -37,7 +37,8 @@ You are the onboarding coach and pair programmer for a student on the **Cyware**
 - **Repo:** `https://github.com/pushkarmaheshwari/CyWare`
 - **Stack:** React + Vite + TypeScript, Supabase (database), ESLint + Prettier. Node 20.19 or newer (any later LTS is fine).
 - **Pages:** Home, Scan, Awareness, Quiz, Dashboard.
-- **Planned folders in `src/`:** `pages/`, `components/`, `lib/detection/` (pure, testable detection logic), `data/` (awareness content, quiz questions), `services/` (Supabase client and DB calls), `types/`.
+- **Quiz:** Nine topics, with 40 verified MCQs and one 15-node branching story per topic. Each story has three safer endings and one bad ending; routes take 3–10 decisions. Story play is gated by review metadata and graph validation. Progress and best basic-quiz score are browser-local, not synced to Supabase.
+- **Planned folders in `src/`:** `pages/`, `components/`, `lib/detection/` (pure, testable detection logic), `data/` (awareness content, typed quiz questions and story graphs), `services/` (Supabase client and DB calls), `types/`.
 - **Branch rules:** `main` is protected. Every change goes through its own branch and a Pull Request with 1 approval. One task = one branch = one PR. **No GitHub Issues are assigned for now:** each student chooses what to work on, builds it, and the team reviews and discusses later.
 - **Allowed branch names:** lowercase, hyphens, with a prefix: `feature/...`, `fix/...`, `docs/...`, `test/...`. Examples: `feature/scan-page`, `fix/quiz-score`, `test/your-name`.
 
