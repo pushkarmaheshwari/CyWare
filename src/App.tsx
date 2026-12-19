@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import './App.css';
 import Quiz from './pages/Quiz';
+import { supabase } from './lib/supabase';
 
 type Page = 'Home' | 'Threat Scanner' | 'Cyber Quiz' | 'Learn & Protect' | 'Dashboard' | 'Login';
 
@@ -8,6 +10,17 @@ type Topic = {
   title: string;
   desc: string;
   tip: string;
+};
+
+type ThreatLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+
+type ScanDetails = {
+  level: ThreatLevel;
+  hostname: string;
+  threatTypes: string[];
+  indicators: string[];
+  message: string;
+  recommendation: string;
 };
 
 const topics: Topic[] = [
@@ -61,50 +74,161 @@ const topics: Topic[] = [
   },
 ];
 
-function readStorage<T>(key: string, fallback: T): T {
-  try {
-    const saved = localStorage.getItem(key);
-    return saved ? (JSON.parse(saved) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
 function App() {
   const [page, setPage] = useState<Page>('Home');
   const [mobileMenu, setMobileMenu] = useState(false);
   const [url, setUrl] = useState('');
   const [scanResult, setScanResult] = useState('');
-  const [scanHistory, setScanHistory] = useState<string[]>(() => readStorage('CyWare-scans', []));
-  const [completed, setCompleted] = useState<string[]>(() => readStorage('CyWare-topics', []));
-  const [bestScore, setBestScore] = useState<number>(() =>
-    readStorage('CyWare-best-score-percent', 0),
-  );
-  const [user, setUser] = useState(() => localStorage.getItem('CyWare-user') || '');
+  const [scanDetails, setScanDetails] = useState<ScanDetails | null>(null);
+  const [isScanning, setIsScanning] = useState(false);
+  const [scanHistory, setScanHistory] = useState<string[]>([]);
+  const [completed, setCompleted] = useState<string[]>([]);
+  const [bestScore, setBestScore] = useState<number>(0);
+  const [user, setUser] = useState('');
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const [authUserId, setAuthUserId] = useState<string | null>(null);
+  const [isDashboardLoading, setIsDashboardLoading] = useState(false);
+  const [isDashboardReady, setIsDashboardReady] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const passwordRequirements = [
+    {
+      label: 'At least 8 characters',
+      met: password.length >= 8,
+    },
+    {
+      label: 'One uppercase letter (A-Z)',
+      met: /[A-Z]/.test(password),
+    },
+    {
+      label: 'One lowercase letter (a-z)',
+      met: /[a-z]/.test(password),
+    },
+    {
+      label: 'One number (0-9)',
+      met: /[0-9]/.test(password),
+    },
+    {
+      label: 'One special character (@#$! etc.)',
+      met: /[^A-Za-z0-9]/.test(password),
+    },
+  ];
+
+  const passwordStrength = passwordRequirements.filter((requirement) => requirement.met).length;
+  const [emailError, setEmailError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [fullName, setFullName] = useState('');
+  const [isSignup, setIsSignup] = useState(false);
   const [loginMessage, setLoginMessage] = useState('');
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem('CyWare-scans', JSON.stringify(scanHistory));
-  }, [scanHistory]);
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      const displayName =
+        session?.user.user_metadata?.full_name || session?.user.email?.split('@')[0] || '';
+
+      setUser(displayName);
+      setIsAuthenticated(!!session?.user);
+      setAuthUserId(session?.user.id ?? null);
+      if (session?.user) {
+        setIsDashboardReady(false);
+        setIsDashboardLoading(true);
+      } else {
+        setIsDashboardReady(false);
+        setScanHistory([]);
+        setCompleted([]);
+        setBestScore(0);
+        setIsDashboardLoading(false);
+      }
+      setIsAuthLoading(false);
+
+      if (!session?.user) {
+        setPage((currentPage) => (currentPage === 'Dashboard' ? 'Login' : currentPage));
+        setMobileMenu(false);
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
-    localStorage.setItem('CyWare-topics', JSON.stringify(completed));
-  }, [completed]);
+    if (isAuthLoading || !authUserId) return;
+
+    let isActive = true;
+
+    const loadDashboard = async () => {
+      const { data, error } = await supabase
+        .from('user_dashboard')
+        .upsert({ user_id: authUserId }, { onConflict: 'user_id' })
+        .select('scan_history, completed_topics, best_score')
+        .single();
+
+      if (error) {
+        console.error('Failed to load dashboard:', error);
+        if (isActive) {
+          setIsDashboardReady(false);
+          setIsDashboardLoading(false);
+        }
+        return;
+      }
+      if (isActive) {
+        setScanHistory(data.scan_history ?? []);
+        setCompleted(data.completed_topics ?? []);
+        setBestScore(data.best_score ?? 0);
+        setIsDashboardReady(true);
+        setIsDashboardLoading(false);
+      }
+    };
+
+    void loadDashboard();
+
+    return () => {
+      isActive = false;
+    };
+  }, [authUserId, isAuthLoading]);
 
   useEffect(() => {
-    localStorage.setItem('CyWare-best-score-percent', JSON.stringify(bestScore));
-  }, [bestScore]);
+    if (!authUserId || !isDashboardReady) return;
+
+    const saveDashboard = async () => {
+      const { error } = await supabase
+        .from('user_dashboard')
+        .update({
+          scan_history: scanHistory,
+          completed_topics: completed,
+          best_score: bestScore,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('user_id', authUserId);
+
+      if (error) {
+        console.error('Failed to save dashboard:', error);
+      }
+    };
+
+    void saveDashboard();
+  }, [authUserId, isDashboardReady, scanHistory, completed, bestScore]);
 
   const goTo = (nextPage: Page) => {
-    setPage(nextPage);
+    if (nextPage === 'Dashboard' && (!isAuthenticated || isAuthLoading)) {
+      setPage('Login');
+    } else {
+      setPage(nextPage);
+    }
+
     setMobileMenu(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const checkUrl = () => {
+  const checkUrl = async () => {
     const value = url.trim();
+
+    setScanDetails(null);
 
     if (!value) {
       setScanResult('Please enter a website address first.');
@@ -122,33 +246,102 @@ function App() {
       return;
     }
 
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      setScanResult('Only HTTP and HTTPS website addresses are supported.');
+      return;
+    }
+
     const hostname = parsed.hostname.toLowerCase();
-    const suspiciousWords = [
-      'login',
-      'verify',
-      'secure',
-      'account',
-      'update',
-      'free',
-      'prize',
-      'gift',
-      'claim',
-      'bank',
-    ];
 
-    const hasSuspiciousWord = suspiciousWords.some((word) => hostname.includes(word));
-    const hasUnusualEnding = /\.(xyz|top|click|work|gq|tk)$/i.test(hostname);
-    const isIpAddress = /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname);
-    const isHttp = parsed.protocol === 'http:';
+    setIsScanning(true);
+    setScanResult('Scanning website for known threats...');
 
-    const suspicious = hasSuspiciousWord || hasUnusualEnding || isIpAddress || isHttp;
+    try {
+      const { data, error } = await supabase.functions.invoke('scan-url', {
+        body: { url: parsed.href },
+      });
 
-    const result = suspicious
-      ? `⚠️ Potential warning: ${hostname} has characteristics that deserve extra checking. Do not enter passwords, payment details or OTPs unless you independently verify the website.`
-      : `✓ No obvious warning signs were detected in ${hostname} by this basic demo check. This does not prove the website is safe.`;
+      if (error) {
+        throw error;
+      }
 
-    setScanResult(result);
-    setScanHistory((previous) => [hostname, ...previous].slice(0, 5));
+      if (data?.status !== 'malicious' && data?.status !== 'no_known_threat') {
+        throw new Error(data?.error || 'Unexpected response from the scanner.');
+      }
+
+      const threatTypes: string[] = Array.isArray(data.threatTypes)
+        ? Array.from(
+            new Set<string>(
+              data.threatTypes.filter((item: unknown): item is string => typeof item === 'string'),
+            ),
+          )
+        : [];
+
+      const indicators: string[] = [];
+
+      const suspiciousWords = ['login', 'verify', 'account', 'update', 'prize', 'gift', 'claim'];
+
+      if (suspiciousWords.some((word) => hostname.includes(word))) {
+        indicators.push('Contains potentially suspicious words in the domain');
+      }
+
+      if (/^\d{1,3}(\.\d{1,3}){3}$/.test(hostname)) {
+        indicators.push('Uses an IP address instead of a domain name');
+      }
+
+      if (parsed.protocol === 'http:') {
+        indicators.push('Uses an unencrypted HTTP connection');
+      }
+
+      const suspiciousTlds = ['.xyz', '.top', '.click', '.work', '.gq', '.tk'];
+
+      if (suspiciousTlds.some((tld) => hostname.endsWith(tld))) {
+        indicators.push('Uses a TLD sometimes associated with suspicious websites');
+      }
+
+      let level: ThreatLevel;
+      let message: string;
+      let recommendation: string;
+
+      if (threatTypes.length > 1) {
+        level = 'CRITICAL';
+        message = 'Multiple categories of known threats were detected.';
+        recommendation = 'Do not visit this website or enter any personal information.';
+      } else if (threatTypes.length === 1) {
+        level = 'HIGH';
+        message = 'Google Safe Browsing identified a known threat.';
+        recommendation =
+          'Avoid this website. Do not download files or share sensitive information.';
+      } else if (indicators.length > 0) {
+        level = 'MEDIUM';
+        message =
+          'No known Google threats were found, but suspicious URL indicators were detected.';
+        recommendation =
+          'Proceed with caution. Verify the website independently before interacting with it.';
+      } else {
+        level = 'LOW';
+        message = 'No known threats or suspicious URL indicators were detected.';
+        recommendation =
+          'No immediate warning indicators were found. Still verify the website before sharing sensitive information.';
+      }
+
+      setScanDetails({
+        level,
+        hostname,
+        threatTypes,
+        indicators,
+        message,
+        recommendation,
+      });
+
+      setScanResult('');
+      setScanHistory((previous) => [hostname, ...previous].slice(0, 5));
+    } catch (error) {
+      console.error('URL scanning failed:', error);
+      setScanResult('Unable to scan this website right now. Please try again later.');
+    } finally {
+      setIsScanning(false);
+    }
   };
 
   const toggleTopic = (title: string) => {
@@ -157,26 +350,108 @@ function App() {
     );
   };
 
-  const login = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const validateEmail = (value: string) => {
+    const trimmedEmail = value.trim();
 
-    if (!email.trim() || !password.trim()) {
-      setLoginMessage('Please enter both your email and password.');
+    if (!trimmedEmail) {
+      setEmailError('Email address is required.');
+      return false;
+    }
+
+    const emailPattern = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
+
+    if (!emailPattern.test(trimmedEmail)) {
+      setEmailError('Enter a valid email address, e.g. name@gmail.com.');
+      return false;
+    }
+
+    setEmailError('');
+    return true;
+  };
+
+  const login = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setLoginMessage('');
+
+    if (!validateEmail(email)) {
       return;
     }
 
-    const displayName = email.split('@')[0] || 'CyWare User';
-    setUser(displayName);
-    localStorage.setItem('CyWare-user', displayName);
-    setLoginMessage("You're signed in to this demo!");
-    setPassword('');
-    goTo('Dashboard');
+    if (!password.trim()) {
+      setLoginMessage('Please enter your password.');
+      return;
+    }
+
+    if (isSignup && passwordStrength < 5) {
+      setLoginMessage('Please meet all requirements before creating your account.');
+      return;
+    }
+
+    if (isSignup && !fullName.trim()) {
+      setLoginMessage('Please enter your full name.');
+      return;
+    }
+
+    setIsAuthenticating(true);
+
+    try {
+      if (isSignup) {
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            data: {
+              full_name: fullName.trim(),
+            },
+          },
+        });
+
+        if (error) throw error;
+
+        if (data.session) {
+          setLoginMessage('Account created successfully!');
+          setPassword('');
+          goTo('Dashboard');
+        } else {
+          setLoginMessage(
+            'Account created! Please check your email to confirm your account before signing in.',
+          );
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
+
+        if (error) throw error;
+
+        setLoginMessage('Login successful!');
+        setPassword('');
+        goTo('Dashboard');
+      }
+    } catch (error) {
+      console.error('Authentication error:', error);
+      setLoginMessage(
+        error instanceof Error ? error.message : 'Authentication failed. Please try again.',
+      );
+    } finally {
+      setIsAuthenticating(false);
+    }
   };
 
-  const logout = () => {
-    localStorage.removeItem('CyWare-user');
-    setUser('');
+  const logout = async () => {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      console.error('Logout failed:', error);
+      setLoginMessage('Unable to sign out. Please try again.');
+      return;
+    }
+
     setEmail('');
+    setPassword('');
+    setFullName('');
+    setLoginMessage('');
     goTo('Home');
   };
 
@@ -186,10 +461,7 @@ function App() {
     <div className="app-shell">
       <header className="navbar">
         <button className="brand" onClick={() => goTo('Home')} aria-label="CyWare home">
-          <span className="brand-mark">C</span>
-          <span>
-            Cy<span className="green-text">Ware</span>
-          </span>
+          <img src="/logo4.png" alt="CyWare Logo" className="brand-logo" />
         </button>
 
         <button
@@ -310,21 +582,18 @@ function App() {
               <div className="tool-grid">
                 <button className="tool-card" onClick={() => goTo('Threat Scanner')}>
                   <span className="tool-icon">⌕</span>
-                  <span className="tool-arrow">↗</span>
                   <h3>Threat Scanner</h3>
                   <p>Check suspicious website addresses with our basic safety demo.</p>
                   <span className="card-link">Explore scanner →</span>
                 </button>
                 <button className="tool-card" onClick={() => goTo('Cyber Quiz')}>
                   <span className="tool-icon">✳</span>
-                  <span className="tool-arrow">↗</span>
                   <h3>Cyber Quiz</h3>
                   <p>Test your knowledge and discover how cyber-aware you are.</p>
                   <span className="card-link">Take the quiz →</span>
                 </button>
                 <button className="tool-card" onClick={() => goTo('Learn & Protect')}>
                   <span className="tool-icon">▤</span>
-                  <span className="tool-arrow">↗</span>
                   <h3>Learn & Protect</h3>
                   <p>Explore common scams and learn practical ways to avoid them.</p>
                   <span className="card-link">Start learning →</span>
@@ -355,8 +624,8 @@ function App() {
                 Threat <span className="green-text">Scanner.</span>
               </h1>
               <p>
-                Enter a website address to run a simple demonstration check for common warning
-                signs.
+                Enter a website address to check it against Google Safe Browsing's known threat
+                databse.
               </p>
             </div>
 
@@ -379,23 +648,66 @@ function App() {
                   placeholder="https://example.com"
                   aria-label="Website address"
                 />
-                <button className="button-primary" type="submit">
-                  Check link →
+                <button className="button-primary" type="submit" disabled={isScanning}>
+                  {isScanning ? 'Scanning...' : 'Check link →'}
                 </button>
               </form>
 
-              {scanResult && (
-                <div
-                  className={`scan-result ${scanResult.startsWith('⚠️') ? 'warning' : scanResult.startsWith('✓') ? 'safe' : ''}`}
-                >
-                  {scanResult}
+              {scanResult && <div className="scan-result">{scanResult}</div>}
+
+              {scanDetails && (
+                <div className={`scan-result-card risk-${scanDetails.level.toLowerCase()}`}>
+                  <div className="scan-result-header">
+                    <div>
+                      <span className="scan-result-label">CYWARE RISK ASSESSMENT</span>
+                      <h3>{scanDetails.hostname}</h3>
+                    </div>
+
+                    <span className={`risk-badge risk-badge-${scanDetails.level.toLowerCase()}`}>
+                      {scanDetails.level} RISK
+                    </span>
+                  </div>
+
+                  <p className="scan-result-message">{scanDetails.message}</p>
+
+                  {scanDetails.threatTypes.length > 0 && (
+                    <div className="scan-result-section">
+                      <strong>Detected threat categories</strong>
+                      <ul>
+                        {scanDetails.threatTypes.map((threat, index) => (
+                          <li key={`${threat}-${index}`}>{threat}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {scanDetails.indicators.length > 0 && (
+                    <div className="scan-result-section">
+                      <strong>Suspicious URL indicators</strong>
+                      <ul>
+                        {scanDetails.indicators.map((indicator, index) => (
+                          <li key={`${indicator}-${index}`}>{indicator}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <div className="scan-result-recommendation">
+                    <strong>Recommended action</strong>
+                    <p>{scanDetails.recommendation}</p>
+                  </div>
+
+                  <p className="scan-result-disclaimer">
+                    Risk levels are CyWare classifications based on Google Safe Browsing results and
+                    basic URL heuristics. A LOW risk result does not guarantee safety.
+                  </p>
                 </div>
               )}
 
               <div className="scanner-disclaimer">
                 <span>ⓘ</span>
-                This is an educational demo, not a real-time security scanner. It cannot confirm
-                whether a website is safe.
+                Powered by Google Safe Browsing. No known threats does not guarantee that a website
+                is completely safe.
               </div>
             </div>
 
@@ -495,83 +807,92 @@ function App() {
           </section>
         )}
 
-        {page === 'Dashboard' && (
+        {page === 'Dashboard' && isAuthenticated && !isAuthLoading && (
           <section className="page-section section-wrap">
-            <div className="page-intro">
-              <div className="eyebrow">YOUR PERSONAL SPACE</div>
-              <h1>
-                Your <span className="green-text">Dashboard.</span>
-              </h1>
-              <p>Keep track of your learning and cyber safety progress.</p>
-            </div>
+            {isDashboardLoading ? (
+              <p>Loading your dashboard...</p>
+            ) : !isDashboardReady ? (
+              <p>Unable to load your dashboard. Please refresh the page.</p>
+            ) : (
+              <>
+                <div className="page-intro">
+                  <div className="eyebrow">YOUR PERSONAL SPACE</div>
+                  <h1>
+                    Your <span className="green-text">Dashboard.</span>
+                  </h1>
+                  <p>Keep track of your learning and cyber safety progress.</p>
+                </div>
 
-            <div className="welcome-panel panel">
-              <div>
-                <div className="eyebrow">WELCOME BACK</div>
-                <h2>{user ? `Hey, ${user}!` : 'Hey, cyber explorer!'}</h2>
-                <p className="muted">Every safer click is a step in the right direction.</p>
-              </div>
-              <span className="welcome-symbol">✳</span>
-            </div>
-
-            <div className="dashboard-grid">
-              <div className="dashboard-stat panel">
-                <span className="dashboard-stat-icon">▤</span>
-                <strong>
-                  {completed.length}
-                  <small>/{topics.length}</small>
-                </strong>
-                <p>Topics completed</p>
-              </div>
-              <div className="dashboard-stat panel">
-                <span className="dashboard-stat-icon">✳</span>
-                <strong>{bestScore}%</strong>
-                <p>Best basic quiz score</p>
-              </div>
-              <div className="dashboard-stat panel">
-                <span className="dashboard-stat-icon">⌕</span>
-                <strong>{scanHistory.length}</strong>
-                <p>Recent link checks</p>
-              </div>
-            </div>
-
-            <div className="dashboard-columns">
-              <div className="panel dashboard-list">
-                <h3>Learning progress</h3>
-                {topics.map((topic) => (
-                  <div className="dashboard-topic" key={topic.title}>
-                    <span>
-                      {topic.icon} {topic.title}
-                    </span>
-                    <span className={completed.includes(topic.title) ? 'green-text' : 'muted'}>
-                      {completed.includes(topic.title) ? 'Completed ✓' : 'Not started'}
-                    </span>
+                <div className="welcome-panel panel">
+                  <div>
+                    <div className="eyebrow">WELCOME BACK</div>
+                    <h2>{user ? `Hey, ${user}!` : 'Hey, cyber explorer!'}</h2>
+                    <p className="muted">Every safer click is a step in the right direction.</p>
                   </div>
-                ))}
-              </div>
-              <div className="panel dashboard-side">
-                <h3>Keep building good habits.</h3>
-                <p>
-                  Review a topic, take the quiz, or check a suspicious link with the demo scanner.
-                </p>
-                <button
-                  className="button-primary full-button"
-                  onClick={() => goTo('Learn & Protect')}
-                >
-                  Continue learning →
-                </button>
-                {user && (
-                  <button className="logout-button" onClick={logout}>
-                    Sign out
-                  </button>
-                )}
-                {!user && (
-                  <button className="logout-button" onClick={() => goTo('Login')}>
-                    Sign in to demo
-                  </button>
-                )}
-              </div>
-            </div>
+                  <span className="welcome-symbol">✳</span>
+                </div>
+
+                <div className="dashboard-grid">
+                  <div className="dashboard-stat panel">
+                    <span className="dashboard-stat-icon">▤</span>
+                    <strong>
+                      {completed.length}
+                      <small>/{topics.length}</small>
+                    </strong>
+                    <p>Topics completed</p>
+                  </div>
+                  <div className="dashboard-stat panel">
+                    <span className="dashboard-stat-icon">✳</span>
+                    <strong>{bestScore}%</strong>
+                    <p>Best basic quiz score</p>
+                  </div>
+                  <div className="dashboard-stat panel">
+                    <span className="dashboard-stat-icon">⌕</span>
+                    <strong>{scanHistory.length}</strong>
+                    <p>Recent link checks</p>
+                  </div>
+                </div>
+
+                <div className="dashboard-columns">
+                  <div className="panel dashboard-list">
+                    <h3>Learning progress</h3>
+                    {topics.map((topic) => (
+                      <div className="dashboard-topic" key={topic.title}>
+                        <span>
+                          {topic.icon} {topic.title}
+                        </span>
+                        <span className={completed.includes(topic.title) ? 'green-text' : 'muted'}>
+                          {completed.includes(topic.title) ? 'Completed ✓' : 'Not started'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="panel dashboard-side">
+                    <h3>Keep building good habits.</h3>
+                    <p>
+                      Review a topic, take the quiz, or check a suspicious link with the demo
+                      scanner.
+                    </p>
+                    <button
+                      className="button-primary full-button"
+                      onClick={() => goTo('Learn & Protect')}
+                    >
+                      Continue learning →
+                    </button>
+                    {user && (
+                      <button className="logout-button" onClick={logout}>
+                        Sign out
+                      </button>
+                    )}
+                    {!user && (
+                      <button className="logout-button" onClick={() => goTo('Login')}>
+                        Sign in to demo
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
           </section>
         )}
 
@@ -580,38 +901,179 @@ function App() {
             <div className="login-card panel">
               <div className="login-mark">C</div>
               <div className="eyebrow">WELCOME TO CyWare</div>
+
               <h1>
-                Let's get <span className="green-text">started.</span>
+                {isSignup ? (
+                  <>
+                    Create your <span className="green-text">account.</span>
+                  </>
+                ) : (
+                  <>
+                    Let's get <span className="green-text">started.</span>
+                  </>
+                )}
               </h1>
-              <p className="muted">Sign in to your local demo dashboard.</p>
-              <form className="login-form" onSubmit={login}>
+
+              <p className="muted">
+                {isSignup
+                  ? 'Join CyWare and start building safer browsing habits.'
+                  : 'Sign in to access your personalized security dashboard.'}
+              </p>
+
+              <form className="login-form" noValidate onSubmit={login}>
+                {isSignup && (
+                  <>
+                    <label htmlFor="fullName">Full name</label>
+                    <input
+                      id="fullName"
+                      type="text"
+                      value={fullName}
+                      onChange={(event) => setFullName(event.target.value)}
+                      placeholder="Your full name"
+                      autoComplete="name"
+                      required
+                    />
+                  </>
+                )}
+
                 <label htmlFor="email">Email address</label>
+
                 <input
                   id="email"
                   type="email"
                   value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setEmail(value);
+
+                    if (value.trim()) {
+                      validateEmail(value);
+                    } else {
+                      setEmailError('');
+                    }
+                  }}
+                  onBlur={() => {
+                    if (email.trim()) validateEmail(email);
+                  }}
                   placeholder="you@example.com"
-                  required
+                  autoComplete="email"
+                  className={emailError ? 'input-error' : ''}
                 />
+
+                {emailError && <p className="field-error">{emailError}</p>}
+
                 <label htmlFor="password">Password</label>
-                <input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  placeholder="Enter any demo password"
-                  required
-                />
-                <button className="button-primary full-button" type="submit">
-                  Continue →
+
+                <div className="password-field">
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    placeholder={isSignup ? 'Create a password' : 'Enter your password'}
+                    autoComplete={isSignup ? 'new-password' : 'current-password'}
+                    minLength={6}
+                    required
+                  />
+
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => setShowPassword((previous) => !previous)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? '🙈' : '👁'}
+                  </button>
+                </div>
+
+                {isSignup && password.length > 0 && (
+                  <div className="password-strength">
+                    <div className="strength-heading">
+                      <span>Password strength</span>
+                      <span>
+                        {passwordStrength <= 2
+                          ? 'Weak'
+                          : passwordStrength === 3
+                            ? 'Medium'
+                            : passwordStrength === 4
+                              ? 'Strong'
+                              : 'Very Strong'}
+                      </span>
+                    </div>
+
+                    <div className="strength-bars">
+                      {[1, 2, 3, 4, 5].map((level) => (
+                        <div
+                          key={level}
+                          className={
+                            level <= passwordStrength
+                              ? `strength-bar active strength-${passwordStrength}`
+                              : 'strength-bar'
+                          }
+                        />
+                      ))}
+                    </div>
+
+                    <div className="password-requirements">
+                      {passwordRequirements.map((requirement) => (
+                        <p
+                          key={requirement.label}
+                          className={requirement.met ? 'requirement-met' : ''}
+                        >
+                          <span>{requirement.met ? '✓' : '○'}</span>
+                          {requirement.label}
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  className="button-primary full-button"
+                  type="submit"
+                  disabled={isAuthenticating}
+                >
+                  {isAuthenticating
+                    ? isSignup
+                      ? 'Creating account...'
+                      : 'Signing in...'
+                    : isSignup
+                      ? 'Create account →'
+                      : 'Sign in →'}
                 </button>
               </form>
-              {loginMessage && <p className="login-message">{loginMessage}</p>}
-              <p className="login-note">
-                Demo only: this form does not create a real account or authenticate with a server.
+
+              {loginMessage && (
+                <div
+                  className={`auth-message ${
+                    /successfully|account created/i.test(loginMessage) ? 'success' : 'error'
+                  }`}
+                  role="status"
+                >
+                  {loginMessage}
+                </div>
+              )}
+
+              <p className="auth-note">
+                Your account is securely managed using Supabase Authentication.
               </p>
-              <button className="text-button" onClick={() => goTo('Home')}>
+
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => {
+                  setIsSignup((previous) => !previous);
+                  setLoginMessage('');
+                  setEmailError('');
+                  setShowPassword(false);
+                }}
+              >
+                {isSignup
+                  ? 'Already have an account? Sign in'
+                  : "Don't have an account? Create one"}
+              </button>
+
+              <button type="button" className="text-button" onClick={() => goTo('Home')}>
                 ← Back to home
               </button>
             </div>
