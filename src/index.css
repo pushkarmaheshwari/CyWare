@@ -1406,17 +1406,9 @@ input:focus-visible {
 }
 
 .login-mark {
-  width: 54px;
-  height: 54px;
-  display: grid;
+  width: 180px;
+  height: 108px;
   place-items: center;
-  margin: 0 auto 22px;
-  border-radius: 15px;
-  color: #092012;
-  background: linear-gradient(145deg, #c4ff9a, #71df79);
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 28px;
-  font-weight: 800;
 }
 
 .login-card .eyebrow {
@@ -1775,4 +1767,373 @@ input:focus-visible {
   .login-card {
     padding: 27px 20px;
   }
+}
+
+/* CyWare URL Scanner Results */
+
+.scan-result {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 12px;
+  color: #e0f3e6;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  text-align: left;
+}
+
+.scan-result-card {
+  margin-top: 20px;
+  padding: 20px;
+  border-radius: 14px;
+  background: rgba(0, 255, 112, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  text-align: left;
+}
+
+.scan-result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.scan-result-label {
+  color: #8eae99;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.scan-result-header h3 {
+  color: #ffffff;
+  margin: 7px 0;
+  overflow-wrap: anywhere;
+}
+
+.risk-badge {
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+}
+
+.risk-low {
+  border-color: #40ec86;
+}
+
+.risk-badge-low {
+  color: #40ec86;
+  background: rgba(64, 236, 134, 0.12);
+}
+
+.risk-medium {
+  border-color: #e9c46a;
+}
+
+.risk-badge-medium {
+  color: #e9c46a;
+  background: rgba(233, 196, 106, 0.12);
+}
+
+.risk-high {
+  border-color: #f28c45;
+}
+
+.risk-badge-high {
+  color: #f28c45;
+  background: rgba(242, 140, 69, 0.12);
+}
+
+.risk-critical {
+  border-color: #ff5252;
+}
+
+.risk-badge-critical {
+  color: #ff5252;
+  background: rgba(255, 82, 82, 0.12);
+}
+
+.scan-result-message {
+  color: #e0f3e6;
+  line-height: 1.6;
+  margin: 14px 0;
+}
+
+.scan-result-section {
+  margin-top: 16px;
+}
+
+.scan-result-section strong,
+.scan-result-recommendation strong {
+  color: #5aff9b;
+  font-size: 13px;
+}
+
+.scan-result-section ul {
+  padding-left: 20px;
+  color: #d2e5d8;
+  line-height: 1.8;
+  font-size: 13px;
+}
+
+.scan-result-recommendation {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(0, 255, 112, 0.06);
+}
+
+.scan-result-recommendation p {
+  color: #e0f3e6;
+  line-height: 1.6;
+  font-size: 13px;
+  margin-bottom: 0;
+}
+
+.scan-result-disclaimer {
+  color: #9bbca7;
+  font-size: 10px;
+  line-height: 1.6;
+  margin-top: 16px;
+}
+
+/* Authentication form improvements */
+
+.auth-card .password-field {
+  display: flex;
+  align-items: center;
+  position: relative;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.auth-card .password-field input {
+  width: 100%;
+  min-width: 0;
+  padding-right: 48px;
+  margin-bottom: 0;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #62ffa2;
+  font-size: 19px;
+  padding: 5px;
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  filter: drop-shadow(0 0 6px #53ff99);
+}
+
+.auth-card input.input-error {
+  border-color: #ff5c6c;
+  box-shadow: 0 0 0 3px rgba(255, 70, 90, 0.1);
+}
+
+.field-error {
+  color: #ff7885 !important;
+  font-size: 11px;
+  margin: -5px 0 10px;
+  text-align: left;
+  animation: errorAppear 0.2s ease;
+}
+
+@keyframes errorAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-card input:focus {
+  border-color: #50ff96;
+  box-shadow: 0 0 0 3px rgba(50, 255, 130, 0.1);
+}
+
+.auth-card input.input-error:focus {
+  border-color: #ff5c6c;
+  box-shadow: 0 0 0 3px rgba(255, 70, 90, 0.1);
+}
+/* Password strength indicator */
+
+.password-strength {
+  width: 100%;
+  margin: 8px 0 16px;
+  text-align: left;
+}
+
+.strength-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 11px;
+  color: #c5dfce;
+}
+
+.strength-heading span:last-child {
+  color: #62ffa2;
+  font-weight: 700;
+}
+
+.strength-bars {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.strength-bar {
+  height: 4px;
+  flex: 1;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.strength-bar.active.strength-1,
+.strength-bar.active.strength-2 {
+  background: #ff626f;
+}
+
+.strength-bar.active.strength-3 {
+  background: #ffc45c;
+}
+
+.strength-bar.active.strength-4 {
+  background: #a6e66d;
+}
+
+.strength-bar.active.strength-5 {
+  background: #35f58a;
+}
+
+.password-requirements {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+}
+
+.password-requirements p {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #ff727e !important;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.password-requirements p span {
+  color: #ff727e !important;
+  font-weight: 800;
+}
+
+.password-requirements p.requirement-met,
+.password-requirements p.requirement-met span {
+  color: #65ffa5 !important;
+}
+
+/* Authentication feedback messages */
+
+.auth-message {
+  margin-top: 18px;
+  padding: 13px 15px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: left;
+  animation: errorAppear 0.25s ease;
+}
+
+.auth-message.success {
+  color: #65ffa5 !important;
+  background: rgba(50, 255, 130, 0.08);
+  border: 1px solid rgba(80, 255, 150, 0.3);
+}
+
+.auth-message.error {
+  color: #ff8490 !important;
+  background: rgba(255, 70, 90, 0.08);
+  border: 1px solid rgba(255, 90, 110, 0.3);
+}
+
+.auth-card .auth-note {
+  margin-top: 18px;
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid #53ff99;
+  outline-offset: 3px;
+  border-radius: 5px;
+}
+/* Password field layout */
+.login-card .password-field {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  width: 100%;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.login-card .password-field input {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0 !important;
+}
+
+.login-card .password-toggle {
+  grid-column: 2;
+  grid-row: 1;
+  position: static !important;
+  transform: none !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 8px !important;
+  background: transparent !important;
+  border: none !important;
+  color: #62ffa2 !important;
+  cursor: pointer;
+}
+.brand-logo {
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+  display: block;
+}
+
+.topic-card-trigger {
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.topic-card-trigger > span:not(.topic-icon):not(.topic-number) {
+  display: inline-block;
+  margin-top: 10px;
+  color: #5aff9b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.topic-card-trigger:focus-visible {
+  outline: 2px solid #5aff9b;
+  outline-offset: 5px;
 }

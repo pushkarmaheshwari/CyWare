@@ -130,6 +130,13 @@ button:disabled {
   white-space: nowrap;
 }
 
+.brand-logo {
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+  display: block;
+}
+
 .brand-icon {
   color: #36ff91 !important;
   font-size: 38px;
@@ -949,6 +956,30 @@ button:disabled {
   flex-direction: column;
   min-height: 330px;
   transition: 0.2s;
+}
+
+.topic-card-trigger {
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.topic-card-trigger > span:not(.topic-icon):not(.topic-number) {
+  display: inline-block;
+  margin-top: 10px;
+  color: #5aff9b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.topic-card-trigger:focus-visible {
+  outline: 2px solid #5aff9b;
+  outline-offset: 5px;
 }
 
 .topic-card:hover {
