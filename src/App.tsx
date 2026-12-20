@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import './App.css';
 import Quiz from './pages/Quiz';
 import { supabase } from './lib/supabase';
 
@@ -899,7 +898,7 @@ function App() {
         {page === 'Login' && (
           <section className="page-section section-wrap login-section">
             <div className="login-card panel">
-              <div className="login-mark">C</div>
+              <img className="login-mark" src="/logo1.png" alt="CyWare Logo" />
               <div className="eyebrow">WELCOME TO CyWare</div>
 
               <h1>

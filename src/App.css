@@ -958,6 +958,30 @@ button:disabled {
   transition: 0.2s;
 }
 
+.topic-card-trigger {
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.topic-card-trigger > span:not(.topic-icon):not(.topic-number) {
+  display: inline-block;
+  margin-top: 10px;
+  color: #5aff9b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.topic-card-trigger:focus-visible {
+  outline: 2px solid #5aff9b;
+  outline-offset: 5px;
+}
+
 .topic-card:hover {
   transform: translateY(-3px);
   border-color: #4bff96;
@@ -1451,147 +1475,4 @@ button:disabled {
   .checklist {
     padding: 20px;
   }
-}
-
-/* Authentication feedback messages */
-
-.auth-message {
-  margin-top: 18px;
-  padding: 13px 15px;
-  border-radius: 10px;
-  font-size: 12px;
-  line-height: 1.6;
-  text-align: left;
-  animation: errorAppear 0.25s ease;
-}
-
-.auth-message.success {
-  color: #65ffa5 !important;
-  background: rgba(50, 255, 130, 0.08);
-  border: 1px solid rgba(80, 255, 150, 0.3);
-}
-
-.auth-message.error {
-  color: #ff8490 !important;
-  background: rgba(255, 70, 90, 0.08);
-  border: 1px solid rgba(255, 90, 110, 0.3);
-}
-
-.auth-card .auth-note {
-  margin-top: 18px;
-}
-
-.password-toggle:focus-visible {
-  outline: 2px solid #53ff99;
-  outline-offset: 3px;
-  border-radius: 5px;
-}
-/* Password field layout */
-.login-card .password-field {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto !important;
-  align-items: center !important;
-  width: 100%;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.login-card .password-field input {
-  grid-column: 1;
-  grid-row: 1;
-  width: 100%;
-  min-width: 0;
-  margin: 0 !important;
-}
-
-.login-card .password-toggle {
-  grid-column: 2;
-  grid-row: 1;
-  position: static !important;
-  transform: none !important;
-  width: auto !important;
-  margin: 0 !important;
-  padding: 8px !important;
-  background: transparent !important;
-  border: none !important;
-  color: #62ffa2 !important;
-  cursor: pointer;
-}
-
-/* Password strength indicator */
-
-.password-strength {
-  width: 100%;
-  margin: 8px 0 16px;
-  text-align: left;
-}
-
-.strength-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-  font-size: 11px;
-  color: #c5dfce;
-}
-
-.strength-heading span:last-child {
-  color: #62ffa2;
-  font-weight: 700;
-}
-
-.strength-bars {
-  display: flex;
-  gap: 5px;
-  margin-bottom: 12px;
-}
-
-.strength-bar {
-  height: 4px;
-  flex: 1;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.strength-bar.active.strength-1,
-.strength-bar.active.strength-2 {
-  background: #ff626f;
-}
-
-.strength-bar.active.strength-3 {
-  background: #ffc45c;
-}
-
-.strength-bar.active.strength-4 {
-  background: #a6e66d;
-}
-
-.strength-bar.active.strength-5 {
-  background: #35f58a;
-}
-
-.password-requirements {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px 10px;
-}
-
-.password-requirements p {
-  margin: 0;
-  font-size: 10px;
-  line-height: 1.5;
-  color: #ff727e !important;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.password-requirements p span {
-  color: #ff727e !important;
-  font-weight: 800;
-}
-
-.password-requirements p.requirement-met,
-.password-requirements p.requirement-met span {
-  color: #65ffa5 !important;
 }
