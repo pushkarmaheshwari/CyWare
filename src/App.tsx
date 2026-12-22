@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import Quiz from './pages/Quiz';
+import LearningTopicPage from './pages/LearningTopicPage';
+import { topics } from './data/learningLessons';
 import { supabase } from './lib/supabase';
 
-type Page = 'Home' | 'Threat Scanner' | 'Cyber Quiz' | 'Learn & Protect' | 'Dashboard' | 'Login';
-
-type Topic = {
-  icon: string;
-  title: string;
-  desc: string;
-  tip: string;
-};
+type Page =
+  | 'Home'
+  | 'Threat Scanner'
+  | 'Cyber Quiz'
+  | 'Learn & Protect'
+  | 'Learning Topic'
+  | 'Dashboard'
+  | 'Login';
 
 type ThreatLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
@@ -22,57 +24,6 @@ type ScanDetails = {
   recommendation: string;
 };
 
-const topics: Topic[] = [
-  {
-    icon: '🎣',
-    title: 'Phishing Attacks',
-    desc: 'Recognise fake emails, messages and websites designed to steal your information.',
-    tip: 'Check the sender, inspect links carefully, and never share passwords through messages.',
-  },
-  {
-    icon: '🚨',
-    title: 'Digital Arrest Scams',
-    desc: 'Understand fake police and government calls that use fear to demand money.',
-    tip: 'No legitimate police officer can digitally arrest you or demand money over a video call.',
-  },
-  {
-    icon: '📱',
-    title: 'Malicious Applications',
-    desc: 'Learn how harmful apps can steal data or secretly access your device.',
-    tip: 'Install apps only from trusted stores and review permissions before granting access.',
-  },
-  {
-    icon: '🔐',
-    title: 'OTP Scams',
-    desc: 'Understand how criminals trick people into revealing one-time passwords.',
-    tip: 'Never share your OTP, PIN or verification code with anyone.',
-  },
-  {
-    icon: '💳',
-    title: 'UPI & Payment Scams',
-    desc: 'Stay alert to fake payment requests, QR code tricks and fraudulent transactions.',
-    tip: 'You do not need to enter your UPI PIN to receive money.',
-  },
-  {
-    icon: '💼',
-    title: 'Fake Job Scams',
-    desc: 'Spot fraudulent job offers that ask for registration or interview fees.',
-    tip: 'Research the company and never pay someone to guarantee you a job.',
-  },
-  {
-    icon: '📈',
-    title: 'Investment Scams',
-    desc: 'Recognise unrealistic returns, fake trading platforms and fraudulent schemes.',
-    tip: 'Be suspicious of guaranteed profits and verify investment platforms.',
-  },
-  {
-    icon: '🧠',
-    title: 'Social Engineering',
-    desc: 'Understand how scammers manipulate trust, urgency and emotions.',
-    tip: 'Pause before acting on urgent requests, even when they appear to come from someone you know.',
-  },
-];
-
 function App() {
   const [page, setPage] = useState<Page>('Home');
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -82,6 +33,7 @@ function App() {
   const [isScanning, setIsScanning] = useState(false);
   const [scanHistory, setScanHistory] = useState<string[]>([]);
   const [completed, setCompleted] = useState<string[]>([]);
+  const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
   const [bestScore, setBestScore] = useState<number>(0);
   const [user, setUser] = useState('');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -222,6 +174,11 @@ function App() {
 
     setMobileMenu(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openTopic = (topicId: string) => {
+    setActiveTopicId(topicId);
+    goTo('Learning Topic');
   };
 
   const checkUrl = async () => {
@@ -455,6 +412,7 @@ function App() {
   };
 
   const navItems: Page[] = ['Home', 'Threat Scanner', 'Cyber Quiz', 'Learn & Protect', 'Dashboard'];
+  const activeTopic = topics.find((topic) => topic.id === activeTopicId);
 
   return (
     <div className="app-shell">
@@ -475,7 +433,7 @@ function App() {
           {navItems.map((item) => (
             <button
               key={item}
-              className={`nav-link ${page === item ? 'active' : ''}`}
+              className={`nav-link ${page === item || (item === 'Learn & Protect' && page === 'Learning Topic') ? 'active' : ''}`}
               onClick={() => goTo(item)}
             >
               {item}
@@ -757,7 +715,10 @@ function App() {
               <h1>
                 Learn & <span className="green-text">Protect.</span>
               </h1>
-              <p>Explore common online threats and learn simple ways to protect yourself.</p>
+              <p>
+                Study real-world examples, learn how common scams work, and practise safer
+                responses.
+              </p>
             </div>
 
             <div className="learning-progress panel">
@@ -793,17 +754,24 @@ function App() {
                       <strong>SAFETY TIP</strong>
                       <p>{topic.tip}</p>
                     </div>
-                    <button
-                      className={`topic-button ${isDone ? 'completed-button' : ''}`}
-                      onClick={() => toggleTopic(topic.title)}
-                    >
-                      {isDone ? '✓ Completed' : 'Mark as learned →'}
+                    <button className="topic-button" onClick={() => openTopic(topic.id)}>
+                      Open topic guide →
                     </button>
+                    {isDone && <span className="topic-completion-label">✓ Lesson completed</span>}
                   </article>
                 );
               })}
             </div>
           </section>
+        )}
+
+        {page === 'Learning Topic' && activeTopic && (
+          <LearningTopicPage
+            topic={activeTopic}
+            isCompleted={completed.includes(activeTopic.title)}
+            onBack={() => goTo('Learn & Protect')}
+            onToggleCompletion={() => toggleTopic(activeTopic.title)}
+          />
         )}
 
         {page === 'Dashboard' && isAuthenticated && !isAuthLoading && (
